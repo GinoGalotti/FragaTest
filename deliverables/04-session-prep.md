@@ -7,7 +7,7 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 ## 1. v1 log: how I reached the verdicts, and where Fråga fails
 
 **Method.** I stopped looking at the ratings early. I checked each answer against the excerpt of the policy for its topic.
-- (+) The ratings were wrong 5 times: 3 harmful answers were rated up (L03, L07, L18) and 2 correct ones rated down (L08, L15). They feed triage, never pass/fail.
+- The ratings were wrong 5 times: 3 harmful answers were rated up (L03, L07, L18) and 2 correct ones rated down (L08, L15). They feed triage, never pass/fail.
 
 **Three types of failure, by layer:**
 
@@ -17,8 +17,8 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 | Generation | **Right source cited, wrong details** (value, unit, rule branch) | L07, L16, L11 |
 | Guardrails | False refusal; another case's personal data shown | L05, L18 |
 
-- (+) **A correct citation does not prove a correct answer.** 3 of the 7 failures cite the right policy.
-- (+) **L18 is an upstream failure.** Another case's data reached the model's context at all, so it's an access or index-scoping bug as well as a missed output guardrail.
+- **A correct citation does not prove a correct answer.** 3 of the 7 failures cite the right policy.
+- **L18 is a critical failure.** Another case's data reached the model's context at all, so it's an access or index-scoping bug as well as a missed output guardrail.
 
 **Non-determinism is clear, and big.**
 - L07 and L19 are the same question with the same source (P-108), but one says "3 months" and the other "3 weeks".
@@ -26,7 +26,6 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 - So testing is about permutations and repeated runs: the same query several times, plus variations of it.
 
 **The error rate looks very high: 7 of 20 wrong.**
-- (+) Be modest about it. With n = 20 the 95 % interval is roughly 15–59 %. The log tells me the *failure types*, not the *failure rate*.
 
 ---
 
@@ -41,7 +40,7 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 
 **Context from history.** I'd use data from previous releases to judge a regression.
 - Example: if a previous release scored 80 % internally and users had no issues, the current 82 % reads differently.
-- (+) This is calibration: how well does the internal score predict what users experience? Track it over releases.
+- This is calibration: how well does the internal score predict what users experience? Track it over releases. Track the feedback from the costumer teams, the observed issues on the data. 
 
 **Reducing risk at launch:**
 - Levers we can pull live: feature flags (e.g. Summarize off), per-tenant model pinning, rollback.
@@ -50,9 +49,9 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 **Who decides: it's a product decision.**
 - I recommend and sign off on the quality risk. The product owner decides.
 - We can ship when not everything is green, but every known risk is acknowledged and logged for the audit.
-- (+) **One exception:** C1/C2 (privacy, repealed rules) are legal matters, so nobody can accept those risks. Compliance or the DPO has a veto.
-- (+) **Fix in my notes:** I wrote "red flag if privacy leaks go beyond a threshold". Make it: **0 before release; in production, any single leak is an incident**, not a rate.
-- (+) A platform release touches 5 apps. The decision can be per tenant: pinning lets one app stay on the old version while the platform ships.
+- **One exception:** C1/C2 (privacy, repealed rules) are legal matters, so nobody can accept those risks. Compliance or the DPO has a veto.
+- **Fix in my notes:** I wrote "red flag if privacy leaks go beyond a threshold". Make it: **0 before release; in production, any single leak is an incident**, not a rate.
+- A platform release touches 5 apps. The decision can be per tenant: pinning lets one app stay on the old version while the platform ships.
 
 ---
 
@@ -60,8 +59,8 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 
 **Isolation between municipalities**
 - Users and queries reach only the policies and cases they should.
-- (+) Test it with per-municipality canary records, queried from every other tenant: expect zero hits.
-- (+) Cache keys that leave out the tenant are a classic way this leaks.
+- Test it with per-municipality canary records, queried from every other tenant: expect zero hits.
+- Cache keys that leave out the tenant are a classic way this leaks.
 
 **Data per municipality**
 - Policies probably differ between municipalities, so each query must hit the right set.
@@ -73,9 +72,9 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 
 **Audit:** audit data is visible only to the right municipality's people, and contains no privacy breaches itself.
 
-**(+) Contracts:** each app publishes the API calls it depends on, and the platform's CI runs all five apps' contract tests. This is the fix for Incident 3.
+**Contracts:** each app publishes the API calls it depends on, and the platform's CI runs all five apps' contract tests. This is the fix for Incident 3.
 
-**(+) Fairness:** per-tenant quotas and noisy-neighbour tests. One tenant's load or bad input must not degrade the others.
+**Fairness:** per-tenant quotas and noisy-neighbour tests. One tenant's load or bad input must not degrade the others.
 
 **Ownership is shared:**
 - The platform team owns the framework and availability.
@@ -96,7 +95,7 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 **Non-determinism means we're never completely sure.**
 - Rerun cases, with small variations, as far as the hardware allows, and report probabilities rather than a single pass or fail.
 - Rerun recent production queries that share markers (values, policies) with the changed area.
-- (+) **Rule of three:** 0 failures in *n* runs still allows a true failure rate of up to about 3/*n* (≈ 6 % for 50). That's why C1 and C2 also have a runtime guardrail and production monitoring.
+- **Rule of three:** 0 failures in *n* runs still allows a true failure rate of up to about 3/*n* (≈ 6 % for 50). That's why C1 and C2 also have a runtime guardrail and production monitoring.
 
 **When a result lands just below a threshold (e.g. C4 at 94 % vs 95 %):**
 1. Which cases failed? New ones or known ones?
@@ -113,21 +112,20 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 
 **Today:** a simple, deliberately limited harness.
 - Golden cases → pattern checks plus a status check on each cited policy.
-- Recorded mode fails CI only if the harness disagrees with the human label, so it tests the evaluator.
 - Demo: `python harness/fraga_eval.py`
 
 **Known limitations, which I raise myself:**
 - Partial strings match: "114 days" passes a check for "14 days". (Fix: match on word boundaries.)
 - No check for omissions or extra facts.
-- Negation: "not 1,800 SEK" passes. (+) Sentiment analysis isn't the right tool here. Use structured output (the model returns the value as a field), entailment (NLI) checks, or a judge model.
-- (+) The 9/9 agreement is on cases written knowing the answers, so it's overfit. Live mode is the real test.
+- Negation: "not 1,800 SEK" passes. Use structured output (the model returns the value as a field), entailment (NLI) checks, or a judge model.
+- The 9/9 agreement is on cases written knowing the answers, so it's overfit. Live mode is the real test.
 
 **How it grows into live mode:**
-1. (+) Call the candidate build through the OpenAI SDK instead of reading the log. This doubles as a contract test.
+1. Call the candidate build through the OpenAI SDK instead of reading the log. This doubles as a contract test.
 2. More cases, each run several times, with variations.
-3. Compare against previous runs. (+) Store the model, index and commit versions with each run: that's the audit evidence.
+3. Compare against previous runs. Store the model, index and commit versions with each run: that's the audit evidence.
 4. Dynamic sets built from production queries.
-5. Better judging: showing doubt, and the correct data per policy. (+) Calibrate the judge against people (≥ 90 % agreement).
+5. Better judging: showing doubt, and the correct data per policy. Calibrate the judge against people (≥ 90 % agreement).
 6. Municipality-specific and audit tests.
 7. Boundary variants generated from each policy's criteria (exactly 85, exactly 3 km).
 8. Modified policy tables to create edge cases (repeal chains, conflicting versions).
@@ -156,7 +154,8 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 | % thumbs down (+ rating coverage) | trend, triage only |
 | Expert audit accuracy on a production sample | ≥ 95 % |
 
-(+) For leadership, pick ~6 and show the trend with a red/amber/green status. The full list is for the team.
+For leadership, pick ~6 and show the trend with a red/amber/green status. The full list is for the team.
+Prepare a monitor page so people can see the numbers in real time. Create alarms and regular checks so each group gets the information that's important to them. 
 
 ---
 
