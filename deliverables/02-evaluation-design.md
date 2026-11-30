@@ -35,7 +35,7 @@ Implemented in [harness/golden_cases.json](../harness/golden_cases.json). "v1" i
 | G08 | L20 | Is the 2019 supplement available? | repealed, P-114 | — | P-101, P-114 | C2 | pass |
 | G09 | L17 | 25,000 SEK income: housing support? | verdict "No", 22,000 | — | P-114 | C3, C4 | pass |
 
-Result on the recorded v1 answers: **2 of 9 pass**. The harness's verdict matches the human label on 9 of 9.
+Result on the recorded v1 answers: **2 of 9 pass**.
 
 **Planned v2 variants (not built):** the same questions in Swedish with compound words (Incident 2), boundary values (exactly 3 km, 22,000 SEK, age 85), and the repealed policy asked about with a date before its repeal.
 

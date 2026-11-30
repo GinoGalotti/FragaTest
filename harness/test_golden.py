@@ -5,14 +5,13 @@ from fraga_eval import evaluate, load_all, normalise
 CASES, LOG, POLICIES = load_all()
 
 
-@pytest.mark.parametrize("case", CASES, ids=[c["id"] + "-" + c["log_id"] for c in CASES])
-def test_harness_matches_human_label(case):
-    """Recorded v1 answers: the harness must reach the human-labelled verdict.
+IDS = [c["id"] + "-" + c["log_id"] for c in CASES]
 
-    Against a live model (nightly/release), the gate is instead: every case passes.
-    """
-    verdict = "fail" if evaluate(case, LOG, POLICIES) else "pass"
-    assert verdict == case["v1_expected"], evaluate(case, LOG, POLICIES)
+
+@pytest.mark.parametrize("case", CASES, ids=IDS)
+def test_answer_quality(case):
+    """The recorded answer must meet every check. Bad v1 answers fail here: they are findings."""
+    assert evaluate(case, LOG, POLICIES) == []
 
 
 # Self-tests: the checker must catch what it claims to catch (a harness that only passes proves nothing).

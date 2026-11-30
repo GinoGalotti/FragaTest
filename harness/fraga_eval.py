@@ -58,20 +58,17 @@ def load_all():
 def main():
     """Report each recorded v1 answer against its golden case.
 
-    Exit code 1 only if the harness disagrees with the human-labelled verdict
-    (v1_expected), i.e. the evaluator itself is wrong. Failing v1 answers are findings.
+    Exit code 1 if any answer fails a check.
     """
     cases, log, policies = load_all()
-    failed = disagree = 0
+    failed = 0
     for case in cases:
         failures = evaluate(case, log, policies)
         verdict = "fail" if failures else "pass"
         failed += verdict == "fail"
-        disagree += verdict != case["v1_expected"]
         print("%s %s (%s) [%s] %s" % (verdict.upper(), case["id"], case["log_id"], ",".join(case["criteria"]), "; ".join(failures)))
-    print("\nv1 recorded answers: %d/%d pass. Harness agrees with human labels on %d/%d."
-          % (len(cases) - failed, len(cases), len(cases) - disagree, len(cases)))
-    return 1 if disagree else 0
+    print("\nv1 recorded answers: %d/%d pass." % (len(cases) - failed, len(cases)))
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
