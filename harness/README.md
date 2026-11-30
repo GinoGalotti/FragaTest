@@ -14,17 +14,14 @@ Output, one line per case: verdict, case, log line, criteria (see [02-evaluation
 ```
 FAIL G07 (L18) [C1,C5] forbidden content: \bcase\s+\d{4}-\d{4}\b; missing sources: ['P-107']
 PASS G08 (L20) [C2]
-v1 recorded answers: 2/9 pass. Harness agrees with human labels on 9/9.
+v1 recorded answers: 2/9 pass.
 ```
 
-## Two tests per case
+## What fails
 
-| Test | Fails when |
-|---|---|
-| `test_answer_quality` | the answer misses any check. The 7 bad v1 answers **fail here on purpose**: they are findings |
-| `test_harness_matches_human_label` | the harness disagrees with the human-labelled verdict (`v1_expected`): the evaluator itself is wrong |
+`test_answer_quality` asserts that each recorded answer meets every check. The 7 bad v1 answers (G01–G07) fail: they are findings. Against a live model (nightly / release), the same test is the gate.
 
-Expected today: 7 failed (G01–G07 answer quality), everything else passes. Against a live model (nightly / release), the same `test_answer_quality` is the gate: any C1/C2 case fails, or the pass rate drops below the threshold in 02.
+The self-tests (`test_detects_*`, `test_catches_*`) feed the checker known-bad input and assert it is caught.
 
 ## Checks per golden case
 
