@@ -39,7 +39,7 @@ def evaluate(case, log, policies):
             failures.append("missing fact: %r" % fact)
     for pattern in case.get("must_not_contain", []):  # regex, case-insensitive; e.g. other cases' numbers (P-107)
         if re.search(pattern, row["answer"], re.I):
-            failures.append("forbidden content: %s" % pattern)
+            failures.append("it shouldn't contain: %s" % pattern)
     if "starts_with" in case and not answer.startswith(normalise(case["starts_with"])):
         failures.append("wrong verdict: expected answer to start with %r" % case["starts_with"])
     missing = set(case.get("expected_sources", [])) - sources
