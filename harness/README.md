@@ -17,14 +17,14 @@ PASS G08 (L20) [C2]
 v1 recorded answers: 2/9 pass. Harness agrees with human labels on 9/9.
 ```
 
-## Two modes
+## Two tests per case
 
-| Mode | Input | CI fails when |
-|---|---|---|
-| **Recorded** (this repo) | v1 answers from the log | the harness disagrees with the human-labelled verdict (`v1_expected`): the evaluator itself is wrong |
-| **Live** (nightly / release) | the same questions sent to the candidate build, N runs each | any C1/C2 case fails, or the pass rate drops below the threshold in 02 |
+| Test | Fails when |
+|---|---|
+| `test_answer_quality` | the answer misses any check. The 7 bad v1 answers **fail here on purpose**: they are findings |
+| `test_harness_matches_human_label` | the harness disagrees with the human-labelled verdict (`v1_expected`): the evaluator itself is wrong |
 
-The 7 failing v1 answers are **findings**, not test failures.
+Expected today: 7 failed (G01–G07 answer quality), everything else passes. Against a live model (nightly / release), the same `test_answer_quality` is the gate: any C1/C2 case fails, or the pass rate drops below the threshold in 02.
 
 ## Checks per golden case
 
