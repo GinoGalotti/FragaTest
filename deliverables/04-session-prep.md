@@ -50,7 +50,6 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 - I recommend and sign off on the quality risk. The product owner decides.
 - We can ship when not everything is green, but every known risk is acknowledged and logged for the audit.
 - **One exception:** C1/C2 (privacy, repealed rules) are legal matters, so nobody can accept those risks. Compliance or the DPO has a veto.
-- **Fix in my notes:** I wrote "red flag if privacy leaks go beyond a threshold". Make it: **0 before release; in production, any single leak is an incident**, not a rate.
 - A platform release touches 5 apps. The decision can be per tenant: pinning lets one app stay on the old version while the platform ships.
 
 ---
