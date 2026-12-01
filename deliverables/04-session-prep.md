@@ -120,14 +120,15 @@ Talking points per agenda area. Lines marked **(+)** are additions to my own not
 - The 9/9 agreement is on cases written knowing the answers, so it's overfit. Live mode is the real test.
 
 **How it grows into live mode:**
-1. Call the candidate build through the OpenAI SDK instead of reading the log. This doubles as a contract test.
-2. More cases, each run several times, with variations.
-3. Compare against previous runs. Store the model, index and commit versions with each run: that's the audit evidence.
-4. Dynamic sets built from production queries.
-5. Better judging: showing doubt, and the correct data per policy. Calibrate the judge against people (≥ 90 % agreement).
-6. Municipality-specific and audit tests.
-7. Boundary variants generated from each policy's criteria (exactly 85, exactly 3 km).
-8. Modified policy tables to create edge cases (repeal chains, conflicting versions).
+1. Auditing is a legal requirement, so tests must cover that the auditing works as intended. 
+2. Call the candidate build through the OpenAI SDK instead of reading the log. This doubles as a contract test.
+3. More cases, each run several times, with variations.
+4. Compare against previous runs. Store the model, index and commit versions with each run: that's the audit evidence.
+5. Dynamic sets built from production queries.
+6. Better judging: showing doubt, and the correct data per policy. Calibrate the judge against people (≥ 90 % agreement).
+7. Municipality-specific and audit tests.
+8. Boundary variants generated from each policy's criteria (exactly 85, exactly 3 km).
+9. Modified policy tables to create edge cases (repeal chains, conflicting versions).
 
 ---
 
